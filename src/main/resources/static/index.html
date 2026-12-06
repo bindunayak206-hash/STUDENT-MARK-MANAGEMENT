@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Mark Management System - Professional Dashboard</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5.3.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container-custom"></div>
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <div id="wrapper">
+        <!-- ============================================================== -->
+        <!-- SIDEBAR NAVIGATION                                             -->
+        <!-- ============================================================== -->
+        <aside id="sidebar">
+            <div class="sidebar-header d-flex align-items-center gap-3">
+                <div class="brand-icon">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+                <div>
+                    <div class="brand-title">EduMark Pro</div>
+                    <div class="brand-subtitle">Marks Management</div>
+                </div>
+            </div>
+
+            <div class="sidebar-menu">
+                <div class="menu-label">Navigation</div>
+                <a href="#dashboard" class="nav-link-custom active" data-section="dashboardSection">
+                    <i class="bi bi-grid-1x2-fill"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#manage" class="nav-link-custom" data-section="manageSection">
+                    <i class="bi bi-table"></i>
+                    <span>Manage Students</span>
+                </a>
+                <a href="#addMarks" class="nav-link-custom" data-section="addSection">
+                    <i class="bi bi-person-plus-fill"></i>
+                    <span>Add Student Marks</span>
+                </a>
+                <a href="#reports" class="nav-link-custom" data-section="reportsSection">
+                    <i class="bi bi-bar-chart-line-fill"></i>
+                    <span>Reports &amp; Analytics</span>
+                </a>
+
+                <div class="menu-label mt-3">Database &amp; Tools</div>
+                <a href="/h2-console" target="_blank" class="nav-link-custom">
+                    <i class="bi bi-database-fill-gear"></i>
+                    <span>H2 Database Console</span>
+                    <i class="bi bi-box-arrow-up-right ms-auto fs-6"></i>
+                </a>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="status-dot"></span>
+                    <div>
+                        <div class="fw-semibold text-white fs-6">H2 In-Memory DB</div>
+                        <div class="text-secondary small">Connected &bull; Spring Boot 3.5.6</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ============================================================== -->
+        <!-- MAIN CONTENT AREA                                              -->
+        <!-- ============================================================== -->
+        <main id="main-content">
+            <!-- Top Navbar -->
+            <header class="top-navbar">
+                <div class="d-flex align-items-center gap-3">
+                    <button id="sidebarToggle" class="btn-toggle-sidebar" aria-label="Toggle Sidebar">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div class="d-none d-md-block">
+                        <h5 class="mb-0 fw-bold text-dark" id="pageTitle">Dashboard Overview</h5>
+                        <small class="text-muted">Student Examination &amp; Performance Monitoring System</small>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+                    <span class="system-status-badge d-none d-sm-inline-flex">
+                        <span class="status-dot"></span>
+                        <span>API Server Live</span>
+                    </span>
+                    <button class="btn btn-primary btn-sm px-3 d-flex align-items-center gap-2" id="btnQuickAdd">
+                        <i class="bi bi-plus-lg"></i>
+                        <span class="d-none d-sm-inline">Add Marks</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="dashboard-container">
+                <!-- ============================================================== -->
+                <!-- SECTION 1: DASHBOARD OVERVIEW                                  -->
+                <!-- ============================================================== -->
+                <section id="dashboardSection" class="content-section">
+                    <!-- Stat Cards Row -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <div class="stat-card">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <div class="stat-title">Total Students</div>
+                                        <div class="stat-value" id="cardTotalStudents">0</div>
+                                    </div>
+                                    <div class="stat-icon-wrapper stat-icon-blue">
+                                        <i class="bi bi-people-fill"></i>
+                                    </div>
+                                </div>
+                                <div class="stat-meta">
+                                    <i class="bi bi-check-circle-fill text-success"></i>
+                                    <span>Total examination entries</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <div class="stat-card">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <div class="stat-title">Total Subjects</div>
+                                        <div class="stat-value" id="cardTotalSubjects">0</div>
+                                    </div>
+                                    <div class="stat-icon-wrapper stat-icon-indigo">
+                                        <i class="bi bi-journal-bookmark-fill"></i>
+                                    </div>
+                                </div>
+                                <div class="stat-meta">
+                                    <i class="bi bi-folder2-open text-primary"></i>
+                                    <span>Active academic subjects</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <div class="stat-card">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <div class="stat-title">Average Marks</div>
+                                        <div class="stat-value" id="cardAverageMarks">0%</div>
+                                    </div>
+                                    <div class="stat-icon-wrapper stat-icon-amber">
+                                        <i class="bi bi-graph-up-arrow"></i>
+                                    </div>
+                                </div>
+                                <div class="stat-meta">
+                                    <i class="bi bi-pie-chart-fill text-warning"></i>
+                                    <span>Overall student performance</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <div class="stat-card">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <div class="stat-title">Top Scorer</div>
+                                        <div class="stat-value fs-4 text-truncate" style="max-width: 140px;" id="cardTopScorerName">-</div>
+                                    </div>
+                                    <div class="stat-icon-wrapper stat-icon-emerald">
+                                        <i class="bi bi-trophy-fill"></i>
+                                    </div>
+                                </div>
+                                <div class="stat-meta">
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1" id="cardTopScorerScore">0 Marks</span>
+                                    <span class="text-truncate" id="cardTopScorerSubject"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Performance Grade Distribution Row -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-12 col-lg-8">
+                            <div class="custom-card p-4 h-100">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div>
+                                        <h6 class="fw-bold mb-1">Performance Classification Breakdown</h6>
+                                        <small class="text-muted">Distribution based on student marks threshold criteria</small>
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-primary" id="btnRefreshDashboard">
+                                        <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+                                    </button>
+                                </div>
+
+                                <div class="row g-3 text-center my-3">
+                                    <div class="col-6 col-md-3">
+                                        <div class="p-3 rounded border bg-light">
+                                            <div class="badge-result badge-distinction mb-2">
+                                                <i class="bi bi-award-fill"></i> Distinction
+                                            </div>
+                                            <div class="h3 fw-bold mb-0 text-success" id="countDistinction">0</div>
+                                            <small class="text-muted">&ge; 75 Marks</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <div class="p-3 rounded border bg-light">
+                                            <div class="badge-result badge-firstclass mb-2">
+                                                <i class="bi bi-star-fill"></i> First Class
+                                            </div>
+                                            <div class="h3 fw-bold mb-0 text-primary" id="countFirstClass">0</div>
+                                            <small class="text-muted">60 &ndash; 74 Marks</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <div class="p-3 rounded border bg-light">
+                                            <div class="badge-result badge-pass mb-2">
+                                                <i class="bi bi-check-circle-fill"></i> Pass
+                                            </div>
+                                            <div class="h3 fw-bold mb-0 text-warning" id="countPass">0</div>
+                                            <small class="text-muted">35 &ndash; 59 Marks</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <div class="p-3 rounded border bg-light">
+                                            <div class="badge-result badge-fail mb-2">
+                                                <i class="bi bi-x-circle-fill"></i> Fail
+                                            </div>
+                                            <div class="h3 fw-bold mb-0 text-danger" id="countFail">0</div>
+                                            <small class="text-muted">&lt; 35 Marks</small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Visual Progress Stack -->
+                                <div class="mt-4">
+                                    <div class="d-flex justify-content-between small text-muted mb-1">
+                                        <span>Cohort Performance Distribution</span>
+                                        <span id="passRatePercent">Pass Rate: 0%</span>
+                                    </div>
+                                    <div class="progress" style="height: 12px;" id="cohortProgressBar">
+                                        <div class="progress-bar bg-success" id="barDistinction" style="width: 0%" title="Distinction"></div>
+                                        <div class="progress-bar bg-primary" id="barFirstClass" style="width: 0%" title="First Class"></div>
+                                        <div class="progress-bar bg-warning" id="barPass" style="width: 0%" title="Pass"></div>
+                                        <div class="progress-bar bg-danger" id="barFail" style="width: 0%" title="Fail"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions & Guidelines Card -->
+                        <div class="col-12 col-lg-4">
+                            <div class="custom-card p-4 h-100 d-flex flex-column justify-content-between">
+                                <div>
+                                    <h6 class="fw-bold mb-1">Grading Criteria</h6>
+                                    <small class="text-muted">Evaluation rubrics applied</small>
+                                    
+                                    <ul class="list-unstyled mt-3 mb-0">
+                                        <li class="d-flex align-items-center justify-content-between py-2 border-bottom">
+                                            <span class="badge-result badge-distinction"><i class="bi bi-award-fill"></i> Distinction</span>
+                                            <span class="fw-semibold text-muted">75 &ndash; 100</span>
+                                        </li>
+                                        <li class="d-flex align-items-center justify-content-between py-2 border-bottom">
+                                            <span class="badge-result badge-firstclass"><i class="bi bi-star-fill"></i> First Class</span>
+                                            <span class="fw-semibold text-muted">60 &ndash; 74</span>
+                                        </li>
+                                        <li class="d-flex align-items-center justify-content-between py-2 border-bottom">
+                                            <span class="badge-result badge-pass"><i class="bi bi-check-circle-fill"></i> Pass</span>
+                                            <span class="fw-semibold text-muted">35 &ndash; 59</span>
+                                        </li>
+                                        <li class="d-flex align-items-center justify-content-between py-2">
+                                            <span class="badge-result badge-fail"><i class="bi bi-x-circle-fill"></i> Fail</span>
+                                            <span class="fw-semibold text-muted">0 &ndash; 34</span>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <div class="mt-3 pt-3 border-top">
+                                    <button class="btn btn-outline-primary w-100 d-flex align-items-center justify-content-center gap-2" id="btnGoToManage">
+                                        <i class="bi bi-list-check"></i>
+                                        <span>View Full Student Table</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================== -->
+                <!-- SECTION 2: MANAGE STUDENTS TABLE                               -->
+                <!-- ============================================================== -->
+                <section id="manageSection" class="content-section d-none">
+                    <div class="custom-card mb-4">
+                        <div class="p-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div>
+                                <h5 class="fw-bold mb-0 text-dark">Student Marks Directory</h5>
+                                <small class="text-muted">Browse, filter, edit, and manage all student examination marks</small>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <button class="btn btn-sm btn-outline-secondary" id="btnRefreshTable">
+                                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                                </button>
+                                <button class="btn btn-sm btn-primary" id="btnOpenAddForm">
+                                    <i class="bi bi-plus-circle me-1"></i> Add Student
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Search and Filter Toolbar -->
+                        <div class="p-3 bg-light border-bottom">
+                            <div class="row g-2 align-items-center">
+                                <!-- Search by Student Name -->
+                                <div class="col-12 col-md-4 col-lg-3">
+                                    <div class="input-group input-group-sm">
+                                        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                                        <input type="text" class="form-control form-control-custom border-start-0" id="filterStudentName" placeholder="Search by name...">
+                                    </div>
+                                </div>
+
+                                <!-- Filter by Subject -->
+                                <div class="col-6 col-md-3 col-lg-2">
+                                    <select class="form-select form-select-sm form-select-custom" id="filterSubject">
+                                        <option value="">All Subjects</option>
+                                    </select>
+                                </div>
+
+                                <!-- Minimum Marks Filter -->
+                                <div class="col-6 col-md-3 col-lg-2">
+                                    <div class="input-group input-group-sm">
+                                        <span class="input-group-text bg-white">Min &ge;</span>
+                                        <input type="number" min="0" max="100" class="form-control form-control-custom" id="filterMinMarks" placeholder="e.g. 60">
+                                    </div>
+                                </div>
+
+                                <!-- Top Scorers Limit -->
+                                <div class="col-6 col-md-2 col-lg-2">
+                                    <select class="form-select form-select-sm form-select-custom" id="filterTopLimit">
+                                        <option value="">Order: Default</option>
+                                        <option value="3">Top 3 Scorers</option>
+                                        <option value="5">Top 5 Scorers</option>
+                                        <option value="10">Top 10 Scorers</option>
+                                    </select>
+                                </div>
+
+                                <!-- Clear Filters Button -->
+                                <div class="col-6 col-md-12 col-lg-3 text-lg-end">
+                                    <button class="btn btn-sm btn-light border w-100 w-lg-auto" id="btnClearFilters">
+                                        <i class="bi bi-x-circle me-1"></i> Reset Filters
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Responsive Students Table -->
+                        <div class="table-responsive">
+                            <table class="table table-custom align-middle" id="studentsTable">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 100px;">Student ID</th>
+                                        <th>Student Name</th>
+                                        <th>Subject</th>
+                                        <th style="min-width: 180px;">Marks</th>
+                                        <th>Exam Date</th>
+                                        <th>Result</th>
+                                        <th class="text-end" style="width: 110px;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentsTableBody">
+                                    <!-- Populated dynamically via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Table Footer / Count -->
+                        <div class="p-3 border-top d-flex justify-content-between align-items-center bg-light">
+                            <small class="text-muted" id="tableSummaryText">Showing records</small>
+                            <span class="badge bg-secondary-subtle text-secondary border" id="badgeRecordCount">0 records</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================== -->
+                <!-- SECTION 3: ADD STUDENT MARKS FORM                             -->
+                <!-- ============================================================== -->
+                <section id="addSection" class="content-section d-none">
+                    <div class="row justify-content-center">
+                        <div class="col-12 col-lg-8 col-xl-7">
+                            <div class="custom-card p-4">
+                                <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-4">
+                                    <div>
+                                        <h5 class="fw-bold text-dark mb-1">Add Student Examination Marks</h5>
+                                        <small class="text-muted">Enter student details and score to save record into the database</small>
+                                    </div>
+                                    <div class="brand-icon" style="width: 38px; height: 38px;">
+                                        <i class="bi bi-file-earmark-plus-fill fs-5"></i>
+                                    </div>
+                                </div>
+
+                                <form id="addMarkForm" novalidate>
+                                    <!-- Student Name -->
+                                    <div class="mb-3">
+                                        <label for="addStudentName" class="form-label-custom">
+                                            Student Name <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                                            <input type="text" class="form-control form-control-custom" id="addStudentName" placeholder="Enter student's full name (e.g. Aravind)" required>
+                                        </div>
+                                        <div class="invalid-feedback">Student name is required.</div>
+                                    </div>
+
+                                    <!-- Subject -->
+                                    <div class="mb-3">
+                                        <label for="addSubject" class="form-label-custom">
+                                            Subject <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-light"><i class="bi bi-book"></i></span>
+                                            <select class="form-select form-control-custom" id="addSubject" required>
+                                                <option value="">Loading subjects...</option>
+                                            </select>
+                                        </div>
+                                        <div class="invalid-feedback">Please select a subject.</div>
+                                        <div class="mt-2 d-none" id="otherSubjectWrap">
+                                            <label for="addOtherSubject" class="form-label-custom">Enter new subject name <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control form-control-custom" id="addOtherSubject" placeholder="Enter the new subject name" maxlength="100">
+                                            <div class="invalid-feedback">Please enter the new subject name.</div>
+                                            <small class="text-muted">This subject will be added to the subject list after saving.</small>
+                                        </div>
+                                    </div>
+
+                                    <!-- Marks (0 - 100) with Live Badge Preview -->
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <label for="addMarks" class="form-label-custom mb-0">
+                                                Marks (0 &ndash; 100) <span class="text-danger">*</span>
+                                            </label>
+                                            <span id="addMarksPreviewBadge" class="badge-result badge-pass d-none">
+                                                Result: Pass
+                                            </span>
+                                        </div>
+                                        <div class="input-group mt-1">
+                                            <span class="input-group-text bg-light"><i class="bi bi-award"></i></span>
+                                            <input type="number" class="form-control form-control-custom" id="addMarks" min="0" max="100" placeholder="Enter marks between 0 and 100" required>
+                                        </div>
+                                        <div class="invalid-feedback">Marks must be an integer between 0 and 100.</div>
+                                    </div>
+
+                                    <!-- Exam Date -->
+                                    <div class="mb-4">
+                                        <label for="addExamDate" class="form-label-custom">
+                                            Exam Date <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-light"><i class="bi bi-calendar-event"></i></span>
+                                            <input type="date" class="form-control form-control-custom" id="addExamDate" required>
+                                        </div>
+                                        <div class="invalid-feedback">A valid exam date is required.</div>
+                                    </div>
+
+                                    <!-- Action Buttons -->
+                                    <div class="d-flex gap-2 justify-content-end pt-3 border-top">
+                                        <button type="reset" class="btn btn-outline-secondary px-4" id="btnResetAddForm">
+                                            <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+                                        </button>
+                                        <button type="submit" class="btn btn-primary px-4 d-flex align-items-center gap-2" id="btnSubmitAdd">
+                                            <i class="bi bi-save2-fill"></i>
+                                            <span>Save Student</span>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================== -->
+                <!-- SECTION 4: REPORTS & ANALYTICS                                 -->
+                <!-- ============================================================== -->
+                <section id="reportsSection" class="content-section d-none">
+                    <div class="custom-card p-4 mb-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-3 mb-4 gap-2">
+                            <div>
+                                <h5 class="fw-bold text-dark mb-1">Academic Reports &amp; Analytics</h5>
+                                <small class="text-muted">Generate performance insights, threshold analyses, and top scorers leaderboards</small>
+                            </div>
+                        </div>
+
+                        <!-- Report Tabs -->
+                        <ul class="nav nav-pills mb-4" id="reportTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active px-3 py-2" id="tab-threshold" data-bs-toggle="pill" data-bs-target="#panel-threshold" type="button" role="tab">
+                                    <i class="bi bi-funnel-fill me-1"></i> 1. Threshold Marks Report
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link px-3 py-2" id="tab-subject" data-bs-toggle="pill" data-bs-target="#panel-subject" type="button" role="tab">
+                                    <i class="bi bi-journals me-1"></i> 2. Subject-Wise Report
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link px-3 py-2" id="tab-top" data-bs-toggle="pill" data-bs-target="#panel-top" type="button" role="tab">
+                                    <i class="bi bi-trophy-fill me-1"></i> 3. Top N Scorers Leaderboard
+                                </button>
+                            </li>
+                        </ul>
+
+                        <!-- Report Tab Contents -->
+                        <div class="tab-content" id="reportTabContent">
+                            <!-- Report 1: Threshold -->
+                            <div class="tab-pane fade show active" id="panel-threshold" role="tabpanel">
+                                <div class="p-3 bg-light rounded border mb-4">
+                                    <div class="row g-3 align-items-end">
+                                        <div class="col-12 col-md-5">
+                                            <label class="form-label-custom">Minimum Marks Threshold (&ge;)</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text bg-white"><i class="bi bi-speedometer2"></i></span>
+                                                <input type="number" id="reportMinMarksInput" class="form-control form-control-custom" min="0" max="100" value="60" placeholder="e.g. 60">
+                                            </div>
+                                        </div>
+                                        <div class="col-12 col-md-4">
+                                            <button class="btn btn-primary w-100" id="btnRunThresholdReport">
+                                                <i class="bi bi-search me-1"></i> Generate Threshold Report
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="table table-custom align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Student Name</th>
+                                                <th>Subject</th>
+                                                <th>Marks</th>
+                                                <th>Exam Date</th>
+                                                <th>Result</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="reportThresholdTableBody">
+                                            <!-- Dynamically populated -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Report 2: Subject-Wise -->
+                            <div class="tab-pane fade" id="panel-subject" role="tabpanel">
+                                <div class="p-3 bg-light rounded border mb-4">
+                                    <div class="row g-3 align-items-end">
+                                        <div class="col-12 col-md-5">
+                                            <label class="form-label-custom">Select Academic Subject</label>
+                                            <select class="form-select form-select-custom" id="reportSubjectSelect">
+                                                <option value="">Choose a subject...</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-12 col-md-4">
+                                            <button class="btn btn-primary w-100" id="btnRunSubjectReport">
+                                                <i class="bi bi-filter-circle me-1"></i> Generate Subject Report
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Subject Stat Cards -->
+                                <div class="row g-3 mb-4 d-none" id="subjectStatsContainer">
+                                    <div class="col-12 col-md-4">
+                                        <div class="p-3 border rounded bg-white text-center">
+                                            <div class="text-muted small fw-bold uppercase">Enrolled Students</div>
+                                            <div class="h4 fw-bold text-primary mb-0" id="subEnrolledCount">0</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <div class="p-3 border rounded bg-white text-center">
+                                            <div class="text-muted small fw-bold uppercase">Subject Average</div>
+                                            <div class="h4 fw-bold text-success mb-0" id="subAverageScore">0%</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <div class="p-3 border rounded bg-white text-center">
+                                            <div class="text-muted small fw-bold uppercase">Highest Score</div>
+                                            <div class="h4 fw-bold text-warning mb-0" id="subHighestScore">0</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="table table-custom align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Student Name</th>
+                                                <th>Subject</th>
+                                                <th>Marks</th>
+                                                <th>Exam Date</th>
+                                                <th>Result</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="reportSubjectTableBody">
+                                            <!-- Dynamically populated -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Report 3: Top N Scorers -->
+                            <div class="tab-pane fade" id="panel-top" role="tabpanel">
+                                <div class="p-3 bg-light rounded border mb-4">
+                                    <div class="row g-3 align-items-end">
+                                        <div class="col-12 col-md-5">
+                                            <label class="form-label-custom">Select Top Limit (N)</label>
+                                            <select class="form-select form-select-custom" id="reportTopLimitSelect">
+                                                <option value="3">Top 3 Students</option>
+                                                <option value="5" selected>Top 5 Students</option>
+                                                <option value="10">Top 10 Students</option>
+                                                <option value="20">Top 20 Students</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-12 col-md-4">
+                                            <button class="btn btn-primary w-100" id="btnRunTopReport">
+                                                <i class="bi bi-award-fill me-1"></i> Generate Top Scorers
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Podium for Top 3 -->
+                                <div class="row g-3 mb-4" id="podiumRow">
+                                    <!-- Populated via JS -->
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="table table-custom align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 70px;">Rank</th>
+                                                <th>Student ID</th>
+                                                <th>Student Name</th>
+                                                <th>Subject</th>
+                                                <th>Marks</th>
+                                                <th>Exam Date</th>
+                                                <th>Result</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="reportTopTableBody">
+                                            <!-- Dynamically populated -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL: EDIT STUDENT MARKS                                      -->
+    <!-- ============================================================== -->
+    <div class="modal fade" id="editStudentModal" tabindex="-1" aria-labelledby="editStudentModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 12px;">
+                <div class="modal-header bg-primary text-white" style="border-radius: 12px 12px 0 0;">
+                    <h5 class="modal-title fw-bold" id="editStudentModalLabel">
+                        <i class="bi bi-pencil-square me-2"></i>Edit Student Marks
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="editStudentForm" novalidate>
+                    <div class="modal-body p-4">
+                        <input type="hidden" id="editStudentId">
+
+                        <div class="mb-3">
+                            <label class="form-label-custom">Student ID</label>
+                            <input type="text" class="form-control form-control-custom bg-light" id="editStudentIdDisplay" readonly disabled>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="editStudentName" class="form-label-custom">Student Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-custom" id="editStudentName" required>
+                            <div class="invalid-feedback">Student name is required.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="editSubject" class="form-label-custom">Subject <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-custom" id="editSubject" required>
+                            <div class="invalid-feedback">Subject is required.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <label for="editMarks" class="form-label-custom mb-0">Marks (0 &ndash; 100) <span class="text-danger">*</span></label>
+                                <span id="editMarksPreviewBadge" class="badge-result badge-pass">Result: Pass</span>
+                            </div>
+                            <input type="number" min="0" max="100" class="form-control form-control-custom mt-1" id="editMarks" required>
+                            <div class="invalid-feedback">Marks must be between 0 and 100.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="editExamDate" class="form-label-custom">Exam Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control form-control-custom" id="editExamDate" required>
+                            <div class="invalid-feedback">Valid exam date is required.</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light" style="border-radius: 0 0 12px 12px;">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary px-4" id="btnSaveEdit">
+                            <i class="bi bi-check-lg me-1"></i> Update Record
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL: DELETE CONFIRMATION                                     -->
+    <!-- ============================================================== -->
+    <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow-lg text-center p-3" style="border-radius: 14px;">
+                <div class="modal-body">
+                    <div class="mb-3 text-danger">
+                        <i class="bi bi-exclamation-triangle-fill" style="font-size: 3rem;"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark mb-2">Delete Student Record?</h5>
+                    <p class="text-muted small mb-3">
+                        Are you sure you want to delete <strong id="deleteStudentNameText" class="text-dark">-</strong> (ID: <span id="deleteStudentIdText">-</span>)?
+                        This action cannot be undone.
+                    </p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="button" class="btn btn-light border px-3" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-danger px-3" id="btnConfirmDelete">
+                            <i class="bi bi-trash-fill me-1"></i> Delete
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="js/app.js"></script>
+</body>
+</html>
