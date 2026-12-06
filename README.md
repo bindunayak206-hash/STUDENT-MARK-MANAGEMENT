@@ -123,3 +123,7 @@ The system automatically initializes 5 default sample records on startup:
 3. **Rahul** – Database – 76 marks – 2026-11-12 (Distinction)
 4. **Sneha** – Java – 65 marks – 2026-11-13 (First Class)
 5. **Priya** – Python – 42 marks – 2026-11-14 (Pass)
+
+
+
+DEPLOYMENT LINK : https://student-mark-management-production-e743b66b.up.railway.app
