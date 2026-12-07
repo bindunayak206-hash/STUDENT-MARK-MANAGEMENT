@@ -127,3 +127,6 @@ The system automatically initializes 5 default sample records on startup:
 
 
 DEPLOYMENT LINK : https://student-mark-management-production-e743b66b.up.railway.app
+
+
+
